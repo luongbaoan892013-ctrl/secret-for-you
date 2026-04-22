@@ -1,0 +1,265 @@
+<!DOCTYPE HTML>
+<HTML>
+<HEAD>
+  <TITLE>For you - Nguyễn Bảo An</TITLE>
+  <META charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Dancing+Script:wght@700&family=Pacifico&family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #000; overflow: hidden; height: 100vh; display: flex; justify-content: center; align-items: center; font-family: 'Montserrat', sans-serif; color: #fff; }
+    canvas { position: absolute; width: 100%; height: 100%; z-index: 1; opacity: 0; transition: opacity 2s; }
+    
+    /* HIỆU ỨNG NHIỄU (GLITCH) */
+    .glitch { animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite; }
+    @keyframes glitch {
+      0% { transform: translate(0); }
+      20% { transform: translate(-3px, 3px); }
+      40% { transform: translate(-3px, -3px); }
+      60% { transform: translate(3px, 3px); }
+      80% { transform: translate(3px, -3px); }
+      100% { transform: translate(0); }
+    }
+
+    /* CHAT iMESSAGE */
+    #chat-scene { position: absolute; z-index: 25; width: 320px; transition: 0.5s; }
+    .msg { 
+      background: #262626; padding: 12px 18px; border-radius: 20px; margin: 10px 0; 
+      font-size: 0.9rem; opacity: 0; transform: translateY(20px); transition: 0.5s; 
+      border-left: 4px solid #ea80b0; box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    }
+    .msg.show { opacity: 1; transform: translateY(0); }
+
+    /* UNLOCK SCENE */
+    #unlock-scene { position: absolute; z-index: 30; display: none; text-align: center; }
+    .envelope { font-size: 7rem; cursor: pointer; filter: drop-shadow(0 0 20px #ea80b0); animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+    /* LOADING HACKER */
+    #loading-scene { position: absolute; z-index: 35; display: none; text-align: center; font-family: 'JetBrains Mono'; }
+    .progress-box { width: 300px; border: 1px solid #ea80b0; padding: 2px; margin: 20px auto; }
+    .progress { width: 0%; height: 12px; background: #ea80b0; transition: 0.1s; box-shadow: 0 0 10px #ea80b0; }
+
+    /* LYRICS */
+    #scene2 { position: absolute; width: 100%; height: 100%; display: none; z-index: 2; align-items: center; justify-content: center; }
+    .lyric-line { opacity: 0; position: absolute; font-size: 2.2rem; color: #00ffff; text-transform: uppercase; text-shadow: 0 0 15px #00ffff; transition: 0.8s; text-align: center; width: 90%; }
+    .active { opacity: 1; transform: scale(1.1); }
+    .past { opacity: 0; transform: scale(0.8); filter: blur(10px); }
+
+    /* FINAL MSG */
+    #final-msg { position: absolute; z-index: 40; display: none; text-align: center; font-family: 'Pacifico'; font-size: 2rem; color: #ffb6c1; text-shadow: 0 0 30px #ffb6c1; line-height: 1.5; padding: 20px; }
+    #cursor { border-right: 3px solid #ffb6c1; animation: blink 0.7s infinite; margin-left: 5px; }
+    @keyframes blink { 50% { border-color: transparent; } }
+  </style>
+</HEAD>
+<BODY>
+
+  <div id="chat-scene">
+    <div class="msg" id="m1">Hân ơi, đang làm gì đó?</div>
+    <div class="msg" id="m2">An mới mất cả tối để code cái này đó...</div>
+    <div class="msg" id="m3">Dành chút thời gian Hân xem thử nhé? 🤫</div>
+  </div>
+
+  <div id="unlock-scene">
+    <div class="envelope" onclick="triggerHackerMode()">📩</div>
+    <p style="color: #ea80b0; margin-top: 20px; font-family: 'Dancing Script'; font-size: 1.5rem;">Chạm vào phong bì để giải mã</p>
+  </div>
+
+  <div id="loading-scene">
+    <p id="load-text">> ACCESSING ENCRYPTED DATA...</p>
+    <div class="progress-box"><div class="progress" id="pro"></div></div>
+    <p id="percent" style="color: #ea80b0;">0%</p>
+  </div>
+
+  <audio id="bgMusic" src="nhac2.mp3"></audio>
+  <canvas id="pinkboard"></canvas>
+
+  <div id="scene2">
+    <div class="lyric-line" id="l1">Sài Gòn ngày cuối hạ</div>
+    <div class="lyric-line" id="l2">Em cô gái tóc ngắn ngang vai</div>
+    <div class="lyric-line" id="l3">Nụ cười em tỏa nắng</div>
+    <div class="lyric-line" id="l4">Và ánh mắt đẹp như sương mai</div>
+    <div class="lyric-line" id="l5">Dáng hiền trông nhỏ bé</div>
+    <div class="lyric-line" id="l6">Em cao một mét năm hai</div>
+    <div class="lyric-line" id="l7">Anh thấy em vẫn hay cười</div>
+    <div class="lyric-line" id="l8" style="font-family: 'Pacifico'; text-transform: none;">Và hình như em chưa thương ai...</div>
+    <div class="lyric-line" id="l11" style="font-family: 'Dancing Script'; text-transform: none; color: #ffeb3b;">Còn anh là chàng hoàng tử</div>
+    <div class="lyric-line" id="l12" style="font-family: 'Dancing Script'; text-transform: none; color: #ffeb3b;">Luôn miệt mài với những câu ca</div>
+    <div class="lyric-line" id="l9" style="color: #fff;">Chẳng biết nói gì cả</div>
+    <div class="lyric-line" id="l10" style="color: #ffb6c1; font-size: 3.5rem; text-shadow: 0 0 40px #ffb6c1;">Em ơi anh thích em rồi mà ❤️</div>
+  </div>
+
+  <div id="final-msg">
+    <span id="text-target"></span><span id="cursor"></span>
+  </div>
+
+  <script>
+    // 1. Khởi động đoạn chat
+    window.onload = () => {
+      console.log("%cSystem: Connection Secure. Destination: HAN", "color: #ea80b0; font-family: monospace; font-size: 14px;");
+      setTimeout(() => document.getElementById('m1').classList.add('show'), 1000);
+      setTimeout(() => document.getElementById('m2').classList.add('show'), 2500);
+      setTimeout(() => document.getElementById('m3').classList.add('show'), 4000);
+      setTimeout(() => {
+        document.getElementById('chat-scene').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('chat-scene').style.display = 'none';
+            document.getElementById('unlock-scene').style.display = 'block';
+        }, 500);
+      }, 6500);
+    };
+
+    // 2. Hiệu ứng Hacker khi mở
+    function triggerHackerMode() {
+      document.body.classList.add('glitch');
+      setTimeout(() => {
+        document.body.classList.remove('glitch');
+        document.getElementById('unlock-scene').style.display = 'none';
+        document.getElementById('loading-scene').style.display = 'block';
+        let p = 0;
+        let logs = ["> BYPASSING SECURITY...", "> SYNCING HEARTBEATS...", "> DECRYPTING LOVE...", "> SUCCESS!"];
+        let inter = setInterval(() => {
+            p += 2;
+            document.getElementById('pro').style.width = p + '%';
+            document.getElementById('percent').innerText = p + '%';
+            document.getElementById('load-text').innerText = logs[Math.floor(p/26)] || logs[3];
+            if(p >= 100) { clearInterval(inter); startMain(); }
+        }, 50);
+      }, 1500);
+    }
+
+    // 3. Màn hình chính & Nhạc
+    function startMain() {
+      document.getElementById('loading-scene').style.display = 'none';
+      document.getElementById('scene2').style.display = 'flex';
+      document.getElementById('pinkboard').style.opacity = '0.8';
+      let music = document.getElementById('bgMusic');
+      music.play();
+
+      music.ontimeupdate = () => {
+        const t = music.currentTime;
+        if(t > 0.5 && t < 2.5) showL('l1');
+        if(t > 2.7 && t < 4.5) showL('l2', 'l1');
+        if(t > 4.7 && t < 6.2) showL('l3', 'l2');
+        if(t > 6.4 && t < 8.2) showL('l4', 'l3');
+        if(t > 8.4 && t < 10.2) showL('l5', 'l4');
+        if(t > 10.4 && t < 12.2) showL('l6', 'l5');
+        if(t > 12.4 && t < 14.2) showL('l7', 'l6');
+        if(t > 14.4 && t < 16.2) showL('l8', 'l7');
+        if(t > 16.4 && t < 18.2) showL('l11', 'l8'); 
+        if(t > 18.4 && t < 20.2) showL('l12', 'l11'); 
+        if(t > 20.4 && t < 22.2) showL('l9', 'l12');
+        if(t > 22.4) { showL('l10', 'l9'); }
+      };
+
+      music.onended = () => {
+        document.getElementById('scene2').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('scene2').style.display = 'none';
+            document.getElementById('final-msg').style.display = 'block';
+            createHeartFirework(); // KÍCH NỔ PHÁO HOA
+            setTimeout(() => {
+                typeText("Gửi Hân: Chúc cậu một kỳ nghỉ hè thật ngọt ngào và rực rỡ như thế này nhé! ❤️");
+            }, 1000);
+        }, 1000);
+      }
+    }
+
+    function showL(id, prev) {
+      if(prev) document.getElementById(prev).className = 'lyric-line past';
+      document.getElementById(id).className = 'lyric-line active';
+    }
+
+    // 4. Pháo hoa trái tim siêu to
+    function createHeartFirework() {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.position = 'fixed';
+      canvas.style.top = '0'; canvas.style.left = '0';
+      canvas.style.zIndex = '100'; canvas.style.pointerEvents = 'none';
+      document.body.appendChild(canvas);
+
+      const particles = [];
+      for (let i = 0; i < Math.PI * 2; i += 0.05) {
+        let x = 16 * Math.pow(Math.sin(i), 3);
+        let y = -(13 * Math.cos(i) - 5 * Math.cos(2 * i) - 2 * Math.cos(3 * i) - Math.cos(4 * i));
+        particles.push({
+            x: canvas.width / 2, y: canvas.height / 2,
+            tx: canvas.width / 2 + x * 18, ty: canvas.height / 2 + y * 18,
+            alpha: 1, s: Math.random() * 3 + 2
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+            if(p.alpha > 0) {
+                p.x += (p.tx - p.x) * 0.08;
+                p.y += (p.ty - p.y) * 0.08;
+                p.alpha -= 0.008;
+                ctx.fillStyle = `rgba(255, 105, 180, ${p.alpha})`;
+                ctx.shadowBlur = 15; ctx.shadowColor = "#ea80b0";
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, Math.PI*2); ctx.fill();
+                alive = true;
+            }
+        });
+        if(alive) requestAnimationFrame(draw);
+        else canvas.remove();
+      }
+      draw();
+    }
+
+    // 5. Hiệu ứng gõ chữ
+    function typeText(str) {
+      let i = 0;
+      let target = document.getElementById('text-target');
+      let timer = setInterval(() => {
+        target.innerHTML += str.charAt(i);
+        i++;
+        if(i >= str.length) {
+            clearInterval(timer);
+            document.getElementById('cursor').style.display = 'none';
+        }
+      }, 80);
+    }
+
+    // 6. TRÁI TIM PINKBOARD CỐ ĐỊNH
+    var settings = { particles: { length: 500, duration: 2, velocity: 100, effect: -0.75, size: 30 } };
+    (function(){var b=0;var c=["ms","moz","webkit","o"];for(var a=0;a<c.length&&!window.requestAnimationFrame;++a){window.requestAnimationFrame=window[c[a]+"RequestAnimationFrame"];window.cancelAnimationFrame=window[c[a]+"CancelAnimationFrame"]||window[c[a]+"CancelRequestAnimationFrame"]}if(!window.requestAnimationFrame){window.requestAnimationFrame=function(h,e){var d=new Date().getTime();var f=Math.max(0,16-(d-b));var g=window.setTimeout(function(){h(d+f)},f);b=d+f;return g}}if(!window.cancelAnimationFrame){window.cancelAnimationFrame=function(d){clearTimeout(d)}}}());
+    var Point = (function() { function Point(x, y) { this.x = x || 0; this.y = y || 0; } Point.prototype.clone = function() { return new Point(this.x, this.y); }; Point.prototype.length = function(l) { if (typeof l == 'undefined') return Math.sqrt(this.x * this.x + this.y * this.y); this.normalize(); this.x /= l; this.y /= l; return this; }; Point.prototype.normalize = function() { var l = this.length(); this.x /= l; this.y /= l; return this; }; return Point; })();
+    var Particle = (function() { function Particle() { this.position = new Point(); this.velocity = new Point(); this.acceleration = new Point(); this.age = 0; } Particle.prototype.initialize = function(x, y, dx, dy) { this.position.x = x; this.position.y = y; this.velocity.x = dx; this.velocity.y = dy; this.acceleration.x = dx * settings.particles.effect; this.acceleration.y = dy * settings.particles.effect; this.age = 0; }; Particle.prototype.update = function(deltaTime) { this.position.x += this.velocity.x * deltaTime; this.position.y += this.velocity.y * deltaTime; this.velocity.x += this.acceleration.x * deltaTime; this.velocity.y += this.acceleration.y * deltaTime; this.age += deltaTime; }; Particle.prototype.draw = function(context, image) { function ease(t) { return (--t) * t * t + 1; } var size = image.width * ease(this.age / settings.particles.duration); context.globalAlpha = 1 - this.age / settings.particles.duration; context.drawImage(image, this.position.x - size / 2, this.position.y - size / 2, size, size); }; return Particle; })();
+    var ParticlePool = (function() { var particles, firstActive = 0, firstFree = 0, duration = settings.particles.duration; function ParticlePool(length) { particles = new Array(length); for (var i = 0; i < particles.length; i++) particles[i] = new Particle(); } ParticlePool.prototype.add = function(x, y, dx, dy) { particles[firstFree].initialize(x, y, dx, dy); firstFree++; if (firstFree == particles.length) firstFree = 0; if (firstActive == firstFree) firstActive++; if (firstActive == particles.length) firstActive = 0; }; ParticlePool.prototype.update = function(deltaTime) { var i; if (firstActive < firstFree) { for (i = firstActive; i < firstFree; i++) particles[i].update(deltaTime); } else if (firstFree < firstActive) { for (i = firstActive; i < particles.length; i++) particles[i].update(deltaTime); for (i = 0; i < firstFree; i++) particles[i].update(deltaTime); } while (particles[firstActive].age >= duration && firstActive != firstFree) { firstActive++; if (firstActive == particles.length) firstActive = 0; } }; ParticlePool.prototype.draw = function(context, image) { if (firstActive < firstFree) { for (i = firstActive; i < firstFree; i++) particles[i].draw(context, image); } else if (firstFree < firstActive) { for (i = firstActive; i < particles.length; i++) particles[i].draw(context, image); for (i = 0; i < firstFree; i++) particles[i].draw(context, image); } }; return ParticlePool; })();
+    (function(canvas) {
+      var context = canvas.getContext('2d'), particles = new ParticlePool(settings.particles.length), particleRate = settings.particles.length / settings.particles.duration, time;
+      function pointOnHeart(t) { return new Point( 160 * Math.pow(Math.sin(t), 3), 130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25 ); }
+      var image = (function() {
+        var canvas = document.createElement('canvas'), context = canvas.getContext('2d');
+        canvas.width = settings.particles.size; canvas.height = settings.particles.size;
+        function to(t) { var point = pointOnHeart(t); point.x = settings.particles.size / 2 + point.x * settings.particles.size / 350; point.y = settings.particles.size / 2 - point.y * settings.particles.size / 350; return point; }
+        context.beginPath(); var t = -Math.PI; var point = to(t); context.moveTo(point.x, point.y);
+        while (t < Math.PI) { t += 0.01; point = to(t); context.lineTo(point.x, point.y); }
+        context.closePath(); context.fillStyle = '#ea80b0'; context.fill();
+        var image = new Image(); image.src = canvas.toDataURL(); return image;
+      })();
+      function render() {
+        requestAnimationFrame(render);
+        var newTime = new Date().getTime() / 1000, deltaTime = newTime - (time || newTime);
+        time = newTime;
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        var amount = particleRate * deltaTime;
+        for (var i = 0; i < amount; i++) {
+          var pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
+          var dir = pos.clone().length(settings.particles.velocity);
+          particles.add(canvas.width / 2 + pos.x, canvas.height / 2 - pos.y, dir.x, -dir.y);
+        }
+        particles.update(deltaTime);
+        particles.draw(context, image);
+      }
+      function onResize() { canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight; }
+      window.onresize = onResize;
+      setTimeout(function() { onResize(); render(); }, 10);
+    })(document.getElementById('pinkboard'));
+  </script>
+</BODY>
+</HTML>
